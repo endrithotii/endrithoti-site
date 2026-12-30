@@ -242,7 +242,19 @@ footer { color: var(--muted); font-size: 0.85rem; padding-block: 0 3rem; }
   </div>
 
   <h2 style="margin-top: 3.5rem">Selected projects</h2>
-  <div class="projects">
+  <div class="projects" id="fieldlab">
+    <details class="project tagged" data-skills="llm rag">
+      <summary><h3>Fieldlab · Retrieval with evidence</h3><p>Can a document assistant find the right passage before it writes an answer?</p><span class="plus" aria-hidden="true"></span></summary>
+      <div class="more"><p>Each paragraph becomes one or more passages. I embed the question and passages together, rank them by cosine similarity and give the language model the five closest passages with numbered references. You can enter the passage you expected and see whether it made the cut.</p><p><a href="/fieldlab-rag.html">Read case study</a> · <a href="https://endrit-fieldlab.pages.dev/?rag">Try the demo ↗</a></p><p class="tools">BGE small, cosine similarity, Llama, Workers AI</p></div>
+    </details>
+    <details class="project tagged" data-skills="llm">
+      <summary><h3>Fieldlab · Parallel product review</h3><p>Which experiment should a team run before committing to a product idea?</p><span class="plus" aria-hidden="true"></span></summary>
+      <div class="more"><p>A planner turns a proposal into three questions. A customer researcher, systems engineer and skeptical reviewer each receive the proposal and plan independently. LangGraph waits for all three reports before a judge selects a first test and a reason to stop.</p><p><a href="/fieldlab-team.html">Read case study</a> · <a href="https://endrit-fieldlab.pages.dev/?team">Try the demo ↗</a></p><p class="tools">LangGraph, JavaScript, Llama, Workers AI</p></div>
+    </details>
+    <details class="project tagged" data-skills="llm">
+      <summary><h3>Fieldlab · Browser agent with constraints</h3><p>Can a browser agent pick the right course when several options look similar?</p><span class="plus" aria-hidden="true"></span></summary>
+      <div class="more"><p>The browser reads the buttons in a practice catalog and sends their labels and the goal to a model. Before each click, local code checks explicit topic, price and unit constraints. It corrects a mismatch only when a single valid choice remains. Otherwise it stops.</p><p><a href="/fieldlab-agent.html">Read case study</a> · <a href="https://endrit-fieldlab.pages.dev/?agent">Try the demo ↗</a></p><p class="tools">JavaScript, DOM controls, Llama, Workers AI</p></div>
+    </details>
     <details class="project tagged" data-skills="python llm">
       <summary><h3>Second Read</h3><p>Daily literature monitoring where every AI answer is checked twice.</p><span class="plus" aria-hidden="true"></span></summary>
       <div class="more">
@@ -391,7 +403,10 @@ var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     { key: "optimizers", name: "Implicit bias of optimizers (deep learning research)",
       lines: ["Controlled experiments: gradient descent against sharpness-aware variants",
               "in linear and logistic settings."],
-      tools: "deep-learning  optimization  experiment-design" }
+      tools: "deep-learning  optimization  experiment-design" },
+    {"key": "rag", "name": "Fieldlab · Retrieval with evidence", "lines": ["Can a document assistant find the right passage before it writes an answer?", "3 / 3 expected passages ranked first in a three-run check."], "tools": "BGE small, cosine similarity, Llama, Workers AI", "link": ["/fieldlab-rag.html", "Read case study"]},
+    {"key": "team", "name": "Fieldlab · Parallel product review", "lines": ["Which experiment should a team run before committing to a product idea?", "15 / 15 stage outputs present in a three-run check."], "tools": "LangGraph, JavaScript, Llama, Workers AI", "link": ["/fieldlab-team.html", "Read case study"]},
+    {"key": "agent", "name": "Fieldlab · Browser agent with constraints", "lines": ["Can a browser agent pick the right course when several options look similar?", "6 / 6 raw choices matched the target in a three-run check."], "tools": "JavaScript, DOM controls, Llama, Workers AI", "link": ["/fieldlab-agent.html", "Read case study"]}
   ];
 
   /* ---------- output helpers ---------- */
@@ -511,7 +526,7 @@ var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   };
   var ALIASES = { stack: "skills", "ls stack": "skills", "ls projects": "projects", "cat experience": "experience",
                   hi: "hello", man: "help", "?": "help", email: "contact", work: "experience", cv: "experience" };
-  var NAMES = Object.keys(COMMANDS).concat(["open 1", "open 2", "open 3", "open 4"]);
+  var NAMES = Object.keys(COMMANDS).concat(PROJECTS.map(function (p, i) { return "open " + (i + 1); }).concat(["open rag", "open team", "open agent"]));
 
   function run(raw) {
     var cmd = raw.trim();

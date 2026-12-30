@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval with evidence · Endrit Hoti</title>
+<meta name="description" content="Can a document assistant find the right passage before it writes an answer?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&family=Public+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root {
+  --paper: #F4F6F8;
+  --ink: #17212B;
+  --muted: #5A6672;
+  --rule: #D5DBE1;
+  --accent: #2547C8;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --text: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --term-bg: #0E1620; --term-ink: #CBD8E6; --term-dim: #6F8091;
+  --term-key: #7DD3A8; --term-val: #F2B85B; --term-prompt: #9DB1FF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11181F; --ink: #E6EBF0; --muted: #9AA6B2; --rule: #2A3540; --accent: #8FA6FF; --term-bg: #0A1118;
+  }
+}
+:root[data-theme="dark"] { --paper: #11181F; --ink: #E6EBF0; --muted: #9AA6B2; --rule: #2A3540; --accent: #8FA6FF; --term-bg: #0A1118; }
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0; font: 17px/1.6 var(--text); }
+a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+body{margin:auto;padding:2rem 5vw 6rem;max-width:945px}section{margin:2rem 0;padding:0}h1{font:700 clamp(2.5rem,6vw,4.8rem)/1 var(--display);letter-spacing:-.05em;margin:1rem 0}h2{font:600 1.6rem var(--display);text-transform:none;letter-spacing:normal;margin:1.8rem 0 .6rem}p{max-width:68ch;line-height:1.65}nav,.flow,.bar{display:flex;align-items:center;gap:12px;justify-content:space-between}nav{flex-wrap:wrap}figure{margin:2rem 0;background:#101824;color:white;border-radius:20px;padding:24px}figcaption,code,.flow{font:13px var(--mono)}figcaption,.arrow{color:var(--pop)}.flow{margin:22px 0 0;text-align:center}.flow div{flex:1}.flow b{display:block;border:1px solid #52637a;padding:12px 4px;border-radius:9px;margin:6px 0}.flow div:last-child b{background:var(--pop);color:#101824}.bar span{width:43%}.bar code{text-align:right;width:90px}meter{flex:1;min-width:30px}.bar{margin:10px 0}.stats{display:flex;flex-wrap:wrap;gap:28px;padding:20px 0;border-block:1px solid var(--rule)}.stats strong{display:block;font:600 32px var(--display);color:var(--accent)}.lead{font-size:1.25rem}details{padding:18px;border:1px solid var(--rule);border-radius:12px;margin:24px 0}summary{cursor:pointer;font-weight:bold}@media(max-width:650px){.flow{flex-direction:column;gap:0}.flow div{width:100%}.arrow{transform:rotate(90deg)}.bar{font-size:14px}figure{padding:14px}}
+</style></head><body style="--pop:#88edc4"><nav><a href="/#fieldlab">← Endrit Hoti</a><a href="https://endrit-fieldlab.pages.dev/?rag">Run the experiment ↗</a></nav>
+<main><section><code>FIELDLAB / 01 OF 03</code><h1>Retrieval with evidence</h1><p class="lead">Can a document assistant find the right passage before it writes an answer?</p>
+<figure><figcaption>01　 SYSTEM ARCHITECTURE</figcaption><div class="flow"><div><b>Notes + question</b></div><span class="arrow">→</span><div><b>384-D vectors</b></div><span class="arrow">→</span><div><b>Top 5 passages</b></div><span class="arrow">→</span><div><b>Cited answer</b></div></div></figure>
+<p>Each paragraph becomes one or more passages. I embed the question and passages together, rank them by cosine similarity and give the language model the five closest passages with numbered references. You can enter the passage you expected and see whether it made the cut.</p><p><small>BGE small, cosine similarity, Llama, Workers AI</small></p></section>
+<section><h2>What I measured</h2><div class="stats"><div><strong>3 / 3</strong>expected passages ranked first</div><div><strong>334 ms</strong>median elapsed time</div></div>
+<p>I labeled three questions against eight fictional hotel notes. The bicycle question used “bicycle” where the note used “bikes.” All three expected passages also appeared in the top five.</p><div class="bar"><span>Bicycle storage</span><meter value="3688" max="3688"></meter><code>3,688 ms</code></div><div class="bar"><span>Airport transfer</span><meter value="250" max="3688"></meter><code>250 ms</code></div><div class="bar"><span>Breakfast time</span><meter value="334" max="3688"></meter><code>334 ms</code></div><p><small>Three sample runs against the hosted API, including network time. Each bar is relative to the slowest run here. Results can vary.</small></p></section>
+<h2>Design trade-offs</h2><p>For a small document, comparing every vector keeps ranking easy to inspect. Recomputing embeddings on every question becomes expensive for a larger collection. I would cache them by document version and measure recall before changing the index.</p><details><summary>Why check retrieval separately?</summary><p>A correct passage can still lead to a wrong answer. In an earlier ticket example, the model changed “until 48 hours before” to “within 48 hours.” I would test the deadline separately with questions on either side of the cutoff and require the supporting quote.</p></details></main>
+<nav><a href="https://endrit-fieldlab.pages.dev/?rag">Try this demo ↗</a><a href="/fieldlab-team.html">Next case study →</a></nav></body></html>

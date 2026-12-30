@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser agent with constraints · Endrit Hoti</title>
+<meta name="description" content="Can a browser agent pick the right course when several options look similar?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&family=Public+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root {
+  --paper: #F4F6F8;
+  --ink: #17212B;
+  --muted: #5A6672;
+  --rule: #D5DBE1;
+  --accent: #2547C8;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --text: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --term-bg: #0E1620; --term-ink: #CBD8E6; --term-dim: #6F8091;
+  --term-key: #7DD3A8; --term-val: #F2B85B; --term-prompt: #9DB1FF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11181F; --ink: #E6EBF0; --muted: #9AA6B2; --rule: #2A3540; --accent: #8FA6FF; --term-bg: #0A1118;
+  }
+}
+:root[data-theme="dark"] { --paper: #11181F; --ink: #E6EBF0; --muted: #9AA6B2; --rule: #2A3540; --accent: #8FA6FF; --term-bg: #0A1118; }
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0; font: 17px/1.6 var(--text); }
+a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+body{margin:auto;padding:2rem 5vw 6rem;max-width:945px}section{margin:2rem 0;padding:0}h1{font:700 clamp(2.5rem,6vw,4.8rem)/1 var(--display);letter-spacing:-.05em;margin:1rem 0}h2{font:600 1.6rem var(--display);text-transform:none;letter-spacing:normal;margin:1.8rem 0 .6rem}p{max-width:68ch;line-height:1.65}nav,.flow,.bar{display:flex;align-items:center;gap:12px;justify-content:space-between}nav{flex-wrap:wrap}figure{margin:2rem 0;background:#101824;color:white;border-radius:20px;padding:24px}figcaption,code,.flow{font:13px var(--mono)}figcaption,.arrow{color:var(--pop)}.flow{margin:22px 0 0;text-align:center}.flow div{flex:1}.flow b{display:block;border:1px solid #52637a;padding:12px 4px;border-radius:9px;margin:6px 0}.flow div:last-child b{background:var(--pop);color:#101824}.bar span{width:43%}.bar code{text-align:right;width:90px}meter{flex:1;min-width:30px}.bar{margin:10px 0}.stats{display:flex;flex-wrap:wrap;gap:28px;padding:20px 0;border-block:1px solid var(--rule)}.stats strong{display:block;font:600 32px var(--display);color:var(--accent)}.lead{font-size:1.25rem}details{padding:18px;border:1px solid var(--rule);border-radius:12px;margin:24px 0}summary{cursor:pointer;font-weight:bold}@media(max-width:650px){.flow{flex-direction:column;gap:0}.flow div{width:100%}.arrow{transform:rotate(90deg)}.bar{font-size:14px}figure{padding:14px}}
+</style></head><body style="--pop:#ffc290"><nav><a href="/#fieldlab">← Endrit Hoti</a><a href="https://endrit-fieldlab.pages.dev/?agent">Run the experiment ↗</a></nav>
+<main><section><code>FIELDLAB / 03 OF 03</code><h1>Browser agent with constraints</h1><p class="lead">Can a browser agent pick the right course when several options look similar?</p>
+<figure><figcaption>01　 SYSTEM ARCHITECTURE</figcaption><div class="flow"><div><b>Read controls</b></div><span class="arrow">→</span><div><b>Model choice</b></div><span class="arrow">→</span><div><b>Check constraints</b></div><span class="arrow">→</span><div><b>Click + observe</b></div></div></figure>
+<p>The browser reads the buttons in a practice catalog and sends their labels and the goal to a model. Before each click, local code checks explicit topic, price and unit constraints. It corrects a mismatch only when a single valid choice remains. Otherwise it stops.</p><p><small>JavaScript, DOM controls, Llama, Workers AI</small></p></section>
+<section><h2>What I measured</h2><div class="stats"><div><strong>6 / 6</strong>raw choices matched the target</div><div><strong>517 ms</strong>median elapsed time</div></div>
+<p>Three scripted goals each required a course and a unit selection. I compared the two raw model choices with the expected indices. A separate simulated DOM test deliberately returned the wrong choice and checked that the interface still reached the requested lesson.</p><div class="bar"><span>Free agents · unit 1</span><meter value="517" max="526"></meter><code>517 ms</code></div><div class="bar"><span>Web design · unit 2</span><meter value="526" max="526"></meter><code>526 ms</code></div><div class="bar"><span>Premium agents · unit 1</span><meter value="437" max="526"></meter><code>437 ms</code></div><p><small>Three sample runs against the hosted API, including network time. Each bar is relative to the slowest run here. Results can vary.</small></p></section>
+<h2>Design trade-offs</h2><p>The catalog has two steps and a limited vocabulary. It does not control arbitrary sites. A stronger test would shuffle course order, add ambiguous goals and check that the agent declines impossible requests.</p><details><summary>Why validate a model’s click?</summary><p>In development the model chose free web design for a free agents course. It matched the price and missed the topic. Now the browser checks both conditions and logs any correction. The agent can only click catalog controls. Opening the external lesson stays with the visitor.</p></details></main>
+<nav><a href="https://endrit-fieldlab.pages.dev/?agent">Try this demo ↗</a><a href="/fieldlab-rag.html">Next case study →</a></nav></body></html>
